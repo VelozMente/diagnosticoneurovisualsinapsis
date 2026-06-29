@@ -1,0 +1,2684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico Neurovisual - Sinapsis S.R.L.</title>
+    <link rel="shortcut icon" href="holis/logo.png" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== ESTILOS GENERALES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a1628 0%, #1a3a5c 50%, #2c5f8a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.35);
+            width: 100%;
+            max-width: 1200px;
+            min-height: 600px;
+            overflow: hidden;
+            position: relative;
+            animation: fadeInContainer 1s ease;
+        }
+
+        @keyframes fadeInContainer {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pantalla {
+            display: none;
+            padding: 40px;
+            height: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            animation: fadeInScreen 0.8s ease;
+        }
+
+        @keyframes fadeInScreen {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .pantalla.activa {
+            display: block;
+        }
+
+        h1 {
+            color: #1a3a5c;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        h1:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #1a3a5c, #4a90d9);
+            border-radius: 2px;
+        }
+
+        h2 {
+            color: #1a3a5c;
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-weight: 600;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* ===== BARRA DE PROGRESO MEJORADA ===== */
+        .barra-progreso-container {
+            width: 100%;
+            margin: 40px 0;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .progress-bar {
+            height: 14px;
+            background-color: #d6e4f0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1a3a5c, #4a90d9);
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.8s ease-in-out;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background-image: linear-gradient(
+                -45deg,
+                rgba(255, 255, 255, 0.2) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.2) 50%,
+                rgba(255, 255, 255, 0.2) 75%,
+                transparent 75%,
+                transparent
+            );
+            background-size: 20px 20px;
+            animation: move 1s linear infinite;
+        }
+
+        @keyframes move {
+            0% { background-position: 0 0; }
+            100% { background-position: 20px 0; }
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #d6e4f0;
+            z-index: 1;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #d6e4f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+            border: 3px solid #d6e4f0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .step.active .step-circle {
+            background-color: #1a3a5c;
+            color: white;
+            border-color: #1a3a5c;
+            box-shadow: 0 0 0 5px rgba(26, 58, 92, 0.2);
+            transform: scale(1.1);
+        }
+
+        .step.completed .step-circle {
+            background-color: #4a90d9;
+            color: white;
+            border-color: #4a90d9;
+            transform: scale(1);
+        }
+
+        .step-label {
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-label {
+            color: #1a3a5c;
+            font-weight: 600;
+        }
+
+        /* ===== LOGIN MEJORADO ===== */
+        .login-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .login-logo {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #1a3a5c, #4a90d9);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            box-shadow: 0 10px 20px rgba(26, 58, 92, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .login-form {
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .login-subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* ===== ANIMACIÓN DE BUSCANDO ===== */
+        .buscando-container {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .buscando-dots {
+            display: inline-block;
+            margin-left: 5px;
+        }
+
+        .buscando-dots span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #1a3a5c;
+            margin: 0 2px;
+            animation: buscando 1.4s infinite ease-in-out both;
+        }
+
+        .buscando-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .buscando-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes buscando {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* ===== FORMULARIO DATOS ===== */
+        .form-group {
+            margin-bottom: 25px;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        input:focus, select:focus {
+            border-color: #1a3a5c;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 58, 92, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* ===== BOTONES MEJORADOS ===== */
+        .btn {
+            background: #1a3a5c;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px 5px;
+            box-shadow: 0 4px 6px rgba(26, 58, 92, 0.2);
+            font-family: 'Montserrat', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+
+        .btn:hover {
+            background: #0f2847;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(26, 58, 92, 0.3);
+        }
+
+        .btn:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(20, 20);
+                opacity: 0;
+            }
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-rojo {
+            background: #c0392b;
+        }
+
+        .btn-rojo:hover {
+            background: #a93226;
+        }
+
+        .btn-azul {
+            background: #4a90d9;
+        }
+
+        .btn-azul:hover {
+            background: #357abd;
+        }
+
+        .btn-gris {
+            background: #7f8c8d;
+        }
+
+        .btn-gris:hover {
+            background: #6c7a7a;
+        }
+
+        .botones-container {
+            text-align: center;
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* ===== PRUEBA FRUTAS ===== */
+        .parrafo-frutas {
+            background: #eef4fa;
+            border: 2px solid #c5d8e8;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            font-size: 27px;
+            line-height: 1.6;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: all 0.8s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            animation: fadeIn 1s ease;
+        }
+
+        .parrafo-frutas:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transform: translateY(-5px);
+        }
+
+        .contador-frutas {
+            text-align: center;
+            font-size: 20px;
+            color: #1a3a5c;
+            margin: 15px 0;
+            font-weight: bold;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .opciones-frutas {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .opcion-fruta {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.5s;
+            font-weight: 500;
+            background: white;
+        }
+
+        .opcion-fruta:hover {
+            border-color: #1a3a5c;
+            background: #eef4fa;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .opcion-fruta.seleccionada {
+            border-color: #1a3a5c;
+            background: #1a3a5c;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(26, 58, 92, 0.3);
+        }
+
+        /* ===== RESULTADOS FRUTAS ===== */
+        .resultados-frutas-container {
+            margin: 30px 0;
+        }
+
+        .frutas-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .fruta-resultado {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: #eef4fa;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .fruta-resultado:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        .fruta-resultado.correcta {
+            background: #d5e8d5;
+            border: 2px solid #27ae60;
+        }
+
+        .fruta-resultado.incorrecta {
+            background: #fadbd8;
+            border: 2px solid #c0392b;
+        }
+
+        .fruta-posicion {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .fruta-nombre {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .fruta-respuesta {
+            font-size: 14px;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* ===== RETENCIÓN DE FRUTAS ===== */
+        .retencion-frutas-container {
+            margin: 30px 0;
+        }
+
+        .retencion-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .fruta-retencion {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: #eef4fa;
+            border: 2px solid #c5d8e8;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .fruta-retencion:hover {
+            border-color: #1a3a5c;
+            background: #eef4fa;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .fruta-retencion.seleccionada {
+            border-color: #1a3a5c;
+            background: #1a3a5c;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(26, 58, 92, 0.3);
+        }
+
+        .fruta-retencion.disponible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .fruta-retencion.usada {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .orden-frutas {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .posicion-fruta {
+            width: 68px;
+            height: 60px;
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .posicion-fruta:hover {
+            border-color: #4a90d9;
+            background: #eef4fa;
+        }
+
+        .posicion-fruta.ocupada {
+            border-color: #1a3a5c;
+            background: #1a3a5c;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(26, 58, 92, 0.3);
+            cursor: pointer;
+        }
+
+        .posicion-fruta.ocupada:hover {
+            background: #c0392b;
+            border-color: #c0392b;
+        }
+
+        /* ===== LECTURA CRONOMETRADA ===== */
+        .cronometro-container {
+            text-align: center;
+            margin: 20px 0;
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 15px 0;
+            z-index: 10;
+            border-bottom: 2px solid #eef4fa;
+        }
+
+        .cronometro {
+            font-size: 48px;
+            font-weight: bold;
+            color: #1a3a5c;
+            margin: 20px 0;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* ===== NUEVO ESTILO PARA TEXTO CON IMAGEN INTEGRADA ===== */
+        .texto-lectura-container {
+            display: block;
+            margin: 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #eef4fa;
+            border-radius: 15px;
+            padding: 5px;
+        }
+
+        .texto-lectura {
+            background: #f8fafc;
+            border: 2px solid #eef4fa;
+            border-radius: 15px;
+            padding: 30px;
+            font-size: 16px;
+            line-height: 1.8;
+            text-align: justify;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .texto-lectura:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .titulo-lectura {
+            font-size: 28px;
+            text-align: center;
+            color: #1a3a5c;
+            margin-bottom: 25px;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .titulo-lectura:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #1a3a5c, #4a90d9);
+            border-radius: 2px;
+        }
+
+        /* ===== ESTILO PARA IMAGEN INTEGRADA EN EL TEXTO ===== */
+        .imagen-lectura {
+            float: left;
+            width: 250px;
+            height: 180px;
+            border-radius: 15px;
+            object-fit: cover;
+            margin: 0 20px 15px 0;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+        }
+
+        .imagen-lectura:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+        }
+
+        /* ===== CUESTIONARIO ===== */
+        .pregunta {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background: #eef4fa;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .pregunta:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transform: translateY(-5px);
+        }
+
+        .pregunta-texto {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #1a3a5c;
+            font-weight: 500;
+        }
+
+        .opciones-pregunta {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .opcion-pregunta {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .opcion-pregunta:hover {
+            border-color: #1a3a5c;
+            background: #eef4fa;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .opcion-pregunta.seleccionada {
+            border-color: #1a3a5c;
+            background: #1a3a5c;
+            color: white;
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(26, 58, 92, 0.3);
+        }
+
+        /* ===== RESULTADOS MEJORADOS ===== */
+        .resultados-container {
+            text-align: center;
+        }
+
+        .metricas {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .metrica {
+            background: #eef4fa;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #1a3a5c;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .metrica:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .metrica-valor {
+            font-size: 36px;
+            font-weight: bold;
+            color: #1a3a5c;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .metrica-titulo {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        /* ===== ESCALA LIKERT ===== */
+        .escala-likert {
+            margin: 30px 0;
+            padding: 25px;
+            background: #eef4fa;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .likert-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        .likert-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            flex: 1;
+            padding: 10px;
+            transition: all 0.3s;
+        }
+
+        .likert-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .likert-cara {
+            font-size: 40px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .likert-item:hover .likert-cara {
+            transform: scale(1.2);
+        }
+
+        .likert-label {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .likert-valor {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .likert-usuario {
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .likert-marcador {
+            position: absolute;
+            top: -30px;
+            transform: translateX(-50%);
+            font-size: 24px;
+            color: #1a3a5c;
+            transition: left 1s ease;
+        }
+
+        /* ===== COMPARATIVA INTERNACIONAL ===== */
+        .comparativa-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .comparativa-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .comparativa-item {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .comparativa-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .comparativa-item.europa {
+            background: linear-gradient(135deg, #e8f0fe, #d4e2f7);
+            border: 2px solid #4a90d9;
+        }
+
+        .comparativa-item.latam {
+            background: linear-gradient(135deg, #f0f4f8, #dce6f0);
+            border: 2px solid #7f8c8d;
+        }
+
+        .comparativa-item.usuario {
+            background: linear-gradient(135deg, #d5e8d5, #b8d9b8);
+            border: 2px solid #27ae60;
+        }
+
+        .comparativa-titulo {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .comparativa-datos {
+            text-align: left;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .comparativa-datos p {
+            margin: 8px 0;
+        }
+
+        .barra-comparativa {
+            height: 20px;
+            background: #ecf0f1;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .barra-comparativa-interna {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        .barra-europa { background: linear-gradient(90deg, #4a90d9, #85b8f0); }
+        .barra-latam { background: linear-gradient(90deg, #7f8c8d, #b0b8b9); }
+        .barra-usuario { background: linear-gradient(90deg, #27ae60, #6dbf8a); }
+
+        /* ===== DIAGNÓSTICO MEJORADO ===== */
+        .diagnostico-container {
+            text-align: left;
+            margin: 30px 0;
+            padding: 25px;
+            background: #f8fafc;
+            border-radius: 15px;
+            border-left: 5px solid #1a3a5c;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .diagnostico-container h3 {
+            color: #1a3a5c;
+            margin-bottom: 20px;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .diagnostico-container h3 i {
+            margin-right: 10px;
+        }
+
+        .metricas-principales {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metrica-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+            border-top: 4px solid #1a3a5c;
+        }
+
+        .metrica-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .metrica-label {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .metrica-valor {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .analisis-seccion, .implicaciones-seccion {
+            margin-top: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+
+        .analisis-seccion h4, .implicaciones-seccion h4 {
+            color: #1a3a5c;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .analisis-seccion h4 i, .implicaciones-seccion h4 i {
+            margin-right: 10px;
+        }
+
+        .analisis-seccion ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .analisis-seccion li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .highlight {
+            background-color: #d6e4f0;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+
+        /* ===== LOADING ===== */
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1a3a5c;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ===== HEADER CORPORATIVO ===== */
+        .header-corporativo {
+            background: #0a1628;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-sinapsis {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-sinapsis .logo-icono {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1a3a5c;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .logo-sinapsis .logo-texto {
+            font-weight: 600;
+            font-size: 18px;
+            font-family: 'Montserrat', sans-serif;
+            color: white;
+        }
+
+        .info-usuario {
+            font-size: 14px;
+            opacity: 0.9;
+            color: #b0c4de;
+        }
+
+        /* ===== NUEVOS ESTILOS PARA RESULTADOS ===== */
+        .resultados-principales {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .resultado-item {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+            border-top: 5px solid #1a3a5c;
+        }
+
+        .resultado-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .resultado-valor {
+            font-size: 48px;
+            font-weight: bold;
+            color: #1a3a5c;
+            margin-bottom: 10px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .resultado-titulo {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .resultado-descripcion {
+            font-size: 14px;
+            color: #888;
+            margin-top: 10px;
+        }
+
+        .escala-barra {
+            height: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .escala-nivel {
+            height: 100%;
+            position: absolute;
+            border-radius: 10px;
+        }
+
+        .escala-nivel.latinoamerica { background: #7f8c8d; width: 20%; }
+        .escala-nivel.promedio { background: #85b8f0; width: 40%; }
+        .escala-nivel.estandar { background: #4a90d9; width: 60%; }
+        .escala-nivel.avanzado { background: #2c6ba0; width: 80%; }
+        .escala-nivel.excelencia { background: #1a3a5c; width: 100%; }
+
+        .escala-marcador {
+            position: absolute;
+            top: -25px;
+            transform: translateX(-50%);
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .escala-marcador.usuario {
+            color: #1a3a5c;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 992px) {
+            .texto-lectura-container {
+                flex-direction: column;
+            }
+            
+            .imagen-lectura {
+                width: 100%;
+                max-width: 400px;
+                margin: 0 auto;
+            }
+            
+            .frutas-grid, .retencion-grid, .comparativa-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .metricas {
+                grid-template-columns: 1fr;
+            }
+            
+            .resultados-principales {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            .pantalla {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 26px;
+            }
+            
+            .progress-steps {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .step {
+                width: 45%;
+                margin-bottom: 15px;
+            }
+            
+            .frutas-grid, .retencion-grid, .comparativa-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .opciones-frutas {
+                grid-template-columns: 1fr;
+            }
+            
+            .imagen-lectura {
+                float: none;
+                display: block;
+                margin: 0 auto 20px;
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .header-corporativo {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .frutas-grid, .retencion-grid, .comparativa-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .botones-container {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header corporativo -->
+        <div class="header-corporativo">
+            <div class="logo-sinapsis">
+                <div class="logo-icono">
+                    <img src="holis/logo.png" alt="Icono Sinapsis" class="icono-empresa" style="width: 150%; height: 110%; margin-left: 0%; object-fit: contain;">
+                </div>
+                <div class="logo-texto">SINAPSIS</div>
+            </div>
+            <div class="info-usuario" id="info-usuario">Diagnóstico Neurovisual</div>
+        </div>
+
+        <!-- Barra de Progreso Mejorada -->
+        <div class="barra-progreso-container" id="barra-progreso-container" style="display: none;">
+            <div class="progress-header">
+                <span>Ejercicios de Frutas</span>
+                <span>Resultados de Lectura</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-steps">
+                <div class="step" id="step1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Datos</div>
+                </div>
+                <div class="step" id="step2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Atención</div>
+                </div>
+                <div class="step" id="step3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Resultados Atención</div>
+                </div>
+                <div class="step" id="step4">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Lectura</div>
+                </div>
+                <div class="step" id="step5">
+                    <div class="step-circle">5</div>
+                    <div class="step-label">Cuestionario</div>
+                </div>
+                <div class="step" id="step6">
+                    <div class="step-circle">6</div>
+                    <div class="step-label">Retención</div>
+                </div>
+                <div class="step" id="step7">
+                    <div class="step-circle">7</div>
+                    <div class="step-label">Resultados</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 0: LOGIN FALSO -->
+        <div id="pantalla-login" class="pantalla activa">
+            <div class="login-container">
+                <!-- Logo de la empresa -->
+                <div class="login-logo" style="width: 150px; height: 150px; border-radius: 50%; overflow: hidden;">
+                    <img src="holis/logo.png" alt="Logo Sinapsis" style="width: 100%; height: 100%; object-fit: cover; padding: 0.1px;">
+                </div>
+                <h1>Sistema de Diagnóstico Neurovisual</h1>
+                <p class="login-subtitle">Sinapsis S.R.L.</p>
+                <div class="login-form">
+                    <div class="form-group">
+                        <label for="usuario">Usuario</label>
+                        <input type="text" id="usuario" placeholder="Ingrese su usuario">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" placeholder="Ingrese su contraseña">
+                    </div>
+                    <div class="botones-container">
+                        <button class="btn" onclick="iniciarSesion()">Iniciar Sesión</button>
+                    </div>
+                    <!-- Animación de buscando -->
+                    <div class="buscando-container" id="buscando-container">
+                        Verificando credenciales<span class="buscando-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 1: DATOS PERSONALES -->
+        <div id="pantalla-datos" class="pantalla">
+            <h1>Diagnóstico Neurovisual</h1>
+            <div class="form-group">
+                <label for="nombre">Nombre completo</label>
+                <input type="text" id="nombre" placeholder="Ingrese su nombre">
+            </div>
+            
+            <div class="form-group">
+                <label for="edad">Edad</label>
+                <input type="number" id="edad" min="7" max="100" placeholder="Ingrese su edad">
+            </div>
+            
+            <div class="form-group">
+                <label for="ocupacion">¿A qué se dedica?</label>
+                <select id="ocupacion">
+                    <option value="">Seleccione una opción</option>
+                    <option value="estudiante_primaria">Estudiante de Primaria</option>
+                    <option value="estudiante_secundaria">Estudiante de Secundaria</option>
+                    <option value="estudiante_universitario">Estudiante Universitario</option>
+                    <option value="trabajador">Trabajador</option>
+                    <option value="ambos">Estudio y Trabajo</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="campo-carrera" style="display: none;">
+                <label for="carrera">Carrera/Área de estudio</label>
+                <input type="text" id="carrera" placeholder="Ej: Medicina, Ingeniería, etc.">
+            </div>
+
+            <div class="form-group" id="campo-profesion" style="display: none;">
+                <label for="profesion">Profesión/Cargo actual</label>
+                <input type="text" id="profesion" placeholder="Ej: Contador, Docente, etc.">
+            </div>
+
+            <!-- Campos de tutor ya NO son obligatorios, se ocultan -->
+            <div class="form-group" id="campo-tutor" style="display: none;">
+                <label for="tutor">Nombre del padre/madre/tutor (opcional)</label>
+                <input type="text" id="tutor" placeholder="Ingrese nombre del tutor">
+            </div>
+
+            <div class="form-group" id="campo-ocupacion-tutor" style="display: none;">
+                <label for="ocupacion-tutor">Ocupación del tutor (opcional)</label>
+                <input type="text" id="ocupacion-tutor" placeholder="Ej: Médico, Ingeniero, etc.">
+            </div>
+
+            <div class="botones-container">
+                <button class="btn" onclick="iniciarDiagnostico()">Comenzar Diagnóstico</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA 2: PRUEBA FRUTAS -->
+        <div id="pantalla-frutas" class="pantalla">
+            <h1>Prueba Visual de Lectura</h1>
+            <div class="contador-frutas" id="contador-frutas">Preparándose para la prueba 1 de 5</div>
+            <div class="parrafo-frutas" id="parrafo-frutas">
+                Presione "Listo" cuando esté preparado para ver el primer texto
+            </div>
+            <div class="opciones-frutas" id="opciones-frutas" style="display: none;"></div>
+            <div class="botones-container">
+                <button class="btn btn-gris" onclick="volverAPantalla('pantalla-datos')">Atrás</button>
+                <button class="btn" id="btn-listo-frutas" onclick="mostrarSiguienteFruta()">Listo</button>
+                <button class="btn" id="btn-continuar-frutas" onclick="irAResultadosFrutas()" disabled>Ver Resultados</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA 3: RESULTADOS FRUTAS -->
+        <div id="pantalla-resultados-frutas" class="pantalla">
+            <h1>Resultados de la Prueba de Atención</h1>
+            <div class="resultados-frutas-container">
+                <div class="frutas-grid" id="frutas-grid">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </div>
+            <div class="botones-container">
+                <button class="btn btn-gris" onclick="volverAPantalla('pantalla-frutas')">Atrás</button>
+                <button class="btn" onclick="irALectura()">Continuar a Lectura</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA 4: LECTURA CRONOMETRADA -->
+        <div id="pantalla-lectura" class="pantalla">
+            <h1>Prueba de Velocidad Lectora</h1>
+            <div class="cronometro-container">
+                <div class="cronometro" id="cronometro">00:00</div>
+                <div>
+                    <button class="btn" id="btn-inicio" onclick="iniciarLectura()">Iniciar Lectura</button>
+                    <button class="btn btn-rojo" id="btn-fin" onclick="finalizarLectura()" disabled>Finalizar Lectura</button>
+                    <button class="btn btn-azul" id="btn-reiniciar" onclick="reiniciarLectura()">Reiniciar</button>
+                </div>
+            </div>
+            <div class="texto-lectura-container">
+                <div class="texto-lectura" id="texto-lectura">
+                    <!-- Texto cargado automáticamente según edad -->
+                </div>
+            </div>
+            <div class="botones-container">
+                <button class="btn btn-gris" onclick="volverAPantalla('pantalla-resultados-frutas')">Atrás</button>
+                <button class="btn" id="btn-continuar" onclick="irACuestionario()" disabled>Continuar al Cuestionario</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA 5: CUESTIONARIO COMPRENSIÓN -->
+        <div id="pantalla-cuestionario" class="pantalla">
+            <h1>Cuestionario de Comprensión</h1>
+            <div id="cuestionario-container">
+                <!-- Preguntas cargadas automáticamente -->
+            </div>
+            <div class="botones-container">
+                <button class="btn btn-gris" onclick="volverAPantalla('pantalla-lectura')">Atrás</button>
+                <button class="btn" onclick="irARetencionFrutas()">Continuar a Retención</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA 6: RETENCIÓN DE FRUTAS -->
+        <div id="pantalla-retencion-frutas" class="pantalla">
+            <h1>Prueba de Retención</h1>
+            <p>Ahora, indica en qué orden aparecieron las frutas durante la prueba de atención:</p>
+            
+            <div class="retencion-frutas-container">
+                <div class="retencion-grid" id="retencion-grid">
+                    <!-- Se llena dinámicamente -->
+                </div>
+                
+                <div class="orden-frutas" id="orden-frutas">
+                    <div class="posicion-fruta" data-posicion="1" onclick="quitarFrutaDePosicion(0)">1</div>
+                    <div class="posicion-fruta" data-posicion="2" onclick="quitarFrutaDePosicion(1)">2</div>
+                    <div class="posicion-fruta" data-posicion="3" onclick="quitarFrutaDePosicion(2)">3</div>
+                    <div class="posicion-fruta" data-posicion="4" onclick="quitarFrutaDePosicion(3)">4</div>
+                    <div class="posicion-fruta" data-posicion="5" onclick="quitarFrutaDePosicion(4)">5</div>
+                </div>
+            </div>
+            
+            <div class="botones-container">
+                <button class="btn btn-gris" onclick="volverAPantalla('pantalla-cuestionario')">Atrás</button>
+                <button class="btn" onclick="calcularResultados()">Ver Resultados Finales</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA 7: PROCESANDO -->
+        <div id="pantalla-procesando" class="pantalla">
+            <div class="loading">
+                <div class="spinner"></div>
+                <h2>Procesando resultados...</h2>
+                <p>Analizando su desempeño neurovisual</p>
+            </div>
+        </div>
+
+        <!-- PANTALLA 8: RESULTADOS FINALES -->
+        <div id="pantalla-resultados" class="pantalla">
+            <h1>Resultados del Diagnóstico Neurovisual</h1>
+            <div class="resultados-container">
+                <!-- NUEVA PRESENTACIÓN DE RESULTADOS -->
+                <div class="resultados-principales">
+                    <div class="resultado-item">
+                        <div class="resultado-valor" id="resultado-velocidad-nuevo">0</div>
+                        <div class="resultado-titulo">Velocidad Lectora</div>
+                        <div class="escala-barra">
+                            <div class="escala-nivel latinoamerica"></div>
+                            <div class="escala-nivel promedio"></div>
+                            <div class="escala-nivel estandar"></div>
+                            <div class="escala-nivel avanzado"></div>
+                            <div class="escala-nivel excelencia"></div>
+                            <div class="escala-marcador usuario" id="marcador-velocidad-nuevo" style="left: 0%">TÚ</div>
+                        </div>
+                        <div class="resultado-descripcion" id="descripcion-velocidad">-</div>
+                    </div>
+                    
+                    <div class="resultado-item">
+                        <div class="resultado-valor" id="resultado-comprension-nuevo">0%</div>
+                        <div class="resultado-titulo">Comprensión Lectora</div>
+                        <div class="escala-barra">
+                            <div class="escala-nivel latinoamerica"></div>
+                            <div class="escala-nivel promedio"></div>
+                            <div class="escala-nivel estandar"></div>
+                            <div class="escala-nivel avanzado"></div>
+                            <div class="escala-nivel excelencia"></div>
+                            <div class="escala-marcador usuario" id="marcador-comprension-nuevo" style="left: 0%">TÚ</div>
+                        </div>
+                        <div class="resultado-descripcion" id="descripcion-comprension">-</div>
+                    </div>
+                    
+                    <div class="resultado-item">
+                        <div class="resultado-valor" id="resultado-atencion-nuevo">0/5</div>
+                        <div class="resultado-titulo">Atención Selectiva</div>
+                        <div class="escala-barra">
+                            <div class="escala-nivel latinoamerica"></div>
+                            <div class="escala-nivel promedio"></div>
+                            <div class="escala-nivel estandar"></div>
+                            <div class="escala-nivel avanzado"></div>
+                            <div class="escala-nivel excelencia"></div>
+                            <div class="escala-marcador usuario" id="marcador-atencion-nuevo" style="left: 0%">TÚ</div>
+                        </div>
+                        <div class="resultado-descripcion" id="descripcion-atencion">-</div>
+                    </div>
+                    
+                    <div class="resultado-item">
+                        <div class="resultado-valor" id="resultado-retencion-nuevo">0/5</div>
+                        <div class="resultado-titulo">Retención</div>
+                        <div class="escala-barra">
+                            <div class="escala-nivel latinoamerica"></div>
+                            <div class="escala-nivel promedio"></div>
+                            <div class="escala-nivel estandar"></div>
+                            <div class="escala-nivel avanzado"></div>
+                            <div class="escala-nivel excelencia"></div>
+                            <div class="escala-marcador usuario" id="marcador-retencion-nuevo" style="left: 0%">TÚ</div>
+                        </div>
+                        <div class="resultado-descripcion" id="descripcion-retencion">-</div>
+                    </div>
+                </div>
+                
+                <!-- Escala Likert para Velocidad (MANTENIDA) -->
+                <div class="escala-likert">
+                    <h3>Velocidad de Lectura (PPM)</h3>
+                    <div class="likert-container">
+                        <div class="likert-item">
+                            <div class="likert-cara">😞</div>
+                            <div class="likert-label">Latinoamérica</div>
+                            <div class="likert-valor">≤ 200</div>
+                        </div>
+                        <div class="likert-item">
+                            <div class="likert-cara">😐</div>
+                            <div class="likert-label">Promedio</div>
+                            <div class="likert-valor">201-299</div>
+                        </div>
+                        <div class="likert-item">
+                            <div class="likert-cara">😊</div>
+                            <div class="likert-label">Estándar</div>
+                            <div class="likert-valor">300-399</div>
+                        </div>
+                        <div class="likert-item">
+                            <div class="likert-cara">😄</div>
+                            <div class="likert-label">Avanzado</div>
+                            <div class="likert-valor">400-499</div>
+                        </div>
+                        <div class="likert-item">
+                            <div class="likert-cara">🤩</div>
+                            <div class="likert-label">Excelencia</div>
+                            <div class="likert-valor">≥ 500</div>
+                        </div>
+                    </div>
+                    <div class="likert-usuario">
+                        <div class="likert-marcador" id="marcador-velocidad" style="left: 0%">🔺</div>
+                    </div>
+                </div>
+                
+                <!-- Escala Likert para Comprensión (MANTENIDA) -->
+                <div class="escala-likert">
+                    <h3>Comprensión Lectora (%)</h3>
+                    <div class="likert-container">
+                        <div class="likert-item">
+                            <div class="likert-cara">😞</div>
+                            <div class="likert-label">Latinoamérica</div>
+                            <div class="likert-valor">≤ 50%</div>
+                        </div>
+                        <div class="likert-item">
+                            <div class="likert-cara">😐</div>
+                            <div class="likert-label">Promedio</div>
+                            <div class="likert-valor">51-69%</div>
+                        </div>
+                        <div class="likert-item">
+                            <div class="likert-cara">😊</div>
+                            <div class="likert-label">Estándar</div>
+                            <div class="likert-valor">70-79%</div>
+                        </div>
+                        <div class="likert-item">
+                            <div class="likert-cara">😄</div>
+                            <div class="likert-label">Avanzado</div>
+                            <div class="likert-valor">80-89%</div>
+                        </div>
+                        <div class="likert-item">
+                            <div class="likert-cara">🤩</div>
+                            <div class="likert-label">Excelencia</div>
+                            <div class="likert-valor">≥ 90%</div>
+                        </div>
+                    </div>
+                    <div class="likert-usuario">
+                        <div class="likert-marcador" id="marcador-comprension" style="left: 0%">🔺</div>
+                    </div>
+                </div>
+                
+                <!-- Comparativa Internacional -->
+                <div class="comparativa-container">
+                    <h3 style="text-align: center; color: #1a3a5c; margin-bottom: 20px;">Comparativa Internacional</h3>
+                    <div class="comparativa-grid" id="comparativa-grid">
+                        <!-- Se llena dinámicamente -->
+                    </div>
+                </div>
+                
+                <div id="analisis-personalizado">
+                    <!-- Análisis personalizado cargado aquí -->
+                </div>
+                
+                <div class="botones-container">
+                    <button class="btn" onclick="reiniciarDiagnostico()">Realizar otro diagnóstico</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATOS DE PRUEBAS =====
+        const datosPruebas = {
+            // TEXTO 1: PARA NIÑOS (7-10 años) - 270 palabras
+            ninos: {
+                texto: `
+                <div class="titulo-lectura">ODISEA</div>
+                <img src="holis/odisea.jpg" alt="Ilustración de la Odisea" class="imagen-lectura">
+                Cuando alguien dice: ¡fue una odisea llegar aquí!! Lo que quiere decir, es que fue muy difícil llegar, que se presentaron muchos problemas en el camino.\n\nEse término, Odisea, tuvo su origen en Grecia. LA ODISEA fue la historia de Ulises, llamado también Odiseo, quien después de salir de una guerra en Troya, tuvo que superar muchas aventuras, debido al error que cometió al atender a Poseidón, dios del mar.\n\nTodo ocurrió cuando Ulises y los hombres de su tripulación se detuvieron en una isla para aprovisionarse de agua, sin saber que esa era la tierra de los ciclopes, unos gigantes con un solo ojo en medio de sus frentes. Ulises y su grupo fueron atrapados por Polífemo, uno de los cíclopes. Cuando éste le preguntó a Ulises su nombre, él le contesto que se llamaba "NADIE".\n\nLos cíclopes eran los pastores y cada uno tenía una caverna, en donde metía a su rebaño. Polífemo los encerró en su cueva, junto con sus ovejas. Ulises organizó un plan para escapar: le sacó la punta a un palo muy largo y llamó al cíclope; cuando este acudió, le clavo el palo en su ojo y el gigante salió gritando y llamando a los otros monstruos así: ¡Auxilio!, ¡¡¡Nadie me ha herido!!!, iiiNadie me sacó el ojo!!!. Los demás cíclopes pensaron que estaba borracho y no fueron a ayudarlo. Polífemo se sentó en la puerta de la caverna para no dejarlos salir, pero Ulises y su grupo salieron escondidos entre las ovejas. Así escaparon, pero lo malo fue que Polífemo era hijo de Poseidón y por eso Ulises se ganó su enemistad.`,
+                imagen: "holis/odisea.jpg",
+                palabras: 270,
+                preguntas: [
+                    {
+                        pregunta: "¿A quien ofendio el protagonista de la historia?",
+                        opciones: ["Poseidon", "Odiseo", "Polifemo", "Ulises", "Ninguno"],
+                        respuesta: 0
+                    },
+                    {
+                        pregunta: "El nombre del protagonista de la lectura es:",
+                        opciones: ["Polifemo", "Poseidon", "Ciclopes", "Ulises u Odiseo", "Ninguno"],
+                        respuesta: 3
+                    },
+                    {
+                        pregunta: "¿A que oficio se dedicaban los cíclopes?",
+                        opciones: ["Agricultores", "Pescadores", "Pastores", "Ganaderos", "Ninguno"],
+                        respuesta: 2
+                    },
+                    {
+                        pregunta: "Ulises se detuvo en la isla de los ciclopes para buscar:",
+                        opciones: ["Comida", "Agua", "Pastores", "Ciclopes", "Ninguno"],
+                        respuesta: 1
+                    },
+                    {
+                        pregunta: "El termino Odisea tuvo su origen en:",
+                        opciones: ["Roma", "Troya", "Escocia", "Grecia", "Ninguno"],
+                        respuesta: 3
+                    }
+                ]
+            },
+
+            // TEXTO 2: PARA PRE-ADOLESCENTES (11-13 años) - 348 palabras
+            preadolescentes: {
+                texto: `
+                <div class="titulo-lectura">HÉRCULES<br>EL HÉROE LEGENDARIO</div>
+                <img src="holis/hercules.jpg" alt="Ilustración de Hércules" class="imagen-lectura">
+                Hace mucho tiempo, en la antigua Grecia, nació un niño llamado Hércules, hijo del poderoso dios Zeus y de una mujer mortal llamada Alcmena. Desde pequeño, Hércules mostró una fuerza increíble. Cuando apenas era un bebé, la diosa Hera, celosa de él, envió dos serpientes para atacarlo en su cuna, pero el pequeño las atrapó con sus manos y las estranguló sin miedo.\n\nAl crecer, Hércules se convirtió en un joven valiente, aunque a veces su fuerza le causaba problemas. Un día, Hera lo hechizó para que cometiera un error terrible, y para reparar sus actos, el oráculo de Delfos le ordenó realizar doce trabajos imposibles al servicio del rey Euristeo.\n\nEl primer trabajo fue matar al León de Nemea, una bestia con piel tan dura que ninguna espada podía herirla. Hércules usó su fuerza para estrangularla y luego vistió su piel como armadura. Después tuvo que enfrentarse a monstruos terribles como la Hidra de Lerna, un reptil con muchas cabezas que volvían a crecer, y también capturar al Jabalí de Erimanto y a los caballos salvajes de Diomedes.\n\nCada prueba parecía más difícil que la anterior, pero Hércules no se rendía. En cada una demostró no solo fuerza, sino también inteligencia y valor. Cuando terminó los doce trabajos, los dioses lo perdonaron y lo recibieron en el Monte Olimpo como uno de ellos.\n\nSin embargo, el mayor poder de Hércules no fue su fuerza, sino su corazón noble y su deseo de hacer el bien. Su historia enseña que los verdaderos héroes no solo vencen monstruos, sino también sus propios errores y temores. Por eso, hasta hoy, Hércules sigue siendo un símbolo de coraje, perseverancia y esperanza.`,
+                imagen: "holis/hercules.jpg",
+                palabras: 348,
+                preguntas: [
+                    {
+                        pregunta: "¿Quiénes fueron los padres de Hércules?",
+                        opciones: ["Poseidón, Atenea", "Zeus, Alcmena", "Apolo, Afrodita", "Hades, Perséfone", "Ares, Hera"],
+                        respuesta: 1
+                    },
+                    {
+                        pregunta: "¿Por qué Hera odiaba a Hércules?",
+                        opciones: ["Envidia divina", "Hijo mortal", "Robo trono", "Desobediencia total", "Destruyó templo"],
+                        respuesta: 0
+                    },
+                    {
+                        pregunta: "¿Cuál fue el primer trabajo de Hércules?",
+                        opciones: ["Toro Creta", "Establos Augías", "León Nemea", "Manzanas Hespérides", "Ciervo Cerinia"],
+                        respuesta: 2
+                    },
+                    {
+                        pregunta: "¿Qué cualidad demostró Hércules además de fuerza?",
+                        opciones: ["Egoísmo arrogante", "Inteligencia valor", "Pereza miedo", "Impaciencia enojo", "Frialdad desconfianza"],
+                        respuesta: 1
+                    },
+                    {
+                        pregunta: "¿Qué enseñanza deja su historia?",
+                        opciones: ["Solo dioses", "Fuerza física", "Errores irreparables", "Vencer miedos", "Evitar trabajos"],
+                        respuesta: 3
+                    }
+                ]
+            },
+
+            // TEXTO 3: PARA ADOLESCENTES (14-17 años) - 424 palabras
+            adultos: {
+                texto: `
+                <div class="titulo-lectura">"SKÁRMETA"<br>EL BAILE DE LA VICTORIA</div>
+                <img src="holis/images.jpg" alt="Imagen de Skármeta" class="imagen-lectura">
+                El escritor chileno Antonio Skármeta, ganador del premio Planeta de novelas con El Baile de la Victoria, consideró que en esta obra, la primera del autor ambientada en el Chile contemporáneo, "se condensa" todo su universo literario. El premio Planeta es el mejor dotado en el plano económico en la lengua española. El ganador recibe un total de seiscientos mil euros.\n\nSkármeta aseguró que "en ésta obra hay tanto de mi universo narrativo que no fue escrita para presentarla a un premio, con unos personajes que intentan ser alguien, proyectar un sueño". El autor del relato Ardiente Paciencia, que inspiró la película El Cartero, de Michael Radford, señaló que ha procurado ser fiel a his concepción de la literatura como "equilibrio en la tensión entre lo pequeño y lo grande, entre lo cotidiano y lo extraordinario".\n\nAl mismo tiempo, se mostró convencido de que ese equilibrio se manifiesta en el estilo, pues "me gusta recurrir -dijo- a la subcultura popular del deporte, del futbol, de las canciones, pero también arrastró la tradición del Siglo de Oro español".\n\nEsta El Baile de la Victoria -explicó- es "una novela de amor y amistad", protagonizada por dos delincuentes, "uno muy joven, impulsivo y romántico y otro avezado, mayor y melancólico que inician un complot para cometer un atraco, un gran golpe a la sociedad que tanto le ha maltratado", precisó. El tercer personaje protagonista, una joven que aspira a ser bailarina, evoca el pasado trágico de Chile, pues su padre fue uno de los desaparecidos durante el régimen de Augusto Pinochet.\n\nEn su novela, Skármeta ha recurrido al narrador en tercera persona y aunque la trama gira en torno a tres protagonistas, se incluye toda una gama de personajes secundarios que "en varias ocasiones roban el primer plano a los primeros", confesó.\n\nLa escritura del Baile de la Victoria fue, según su autor, la oportunidad de "recuperar Chile coetáneo". Y así dejó apartada la tercera entrega de la trilogía que inició con sus two anteriores novelas, La Boda del Poeta y la Chica del Trombón, la primera ambientada en la Europa de 1913 y la segunda en Chile entre 1.944-1.970.\n\nEl escribió la primera versión del libro que cerraba la Trilogía, cuya historia sucedía en Nueva York, y la dejó reposar un poco, pero entonces sucedieron los atentados del 11 de septiembre y el texto sufrió, y fue entonces cuando volvió a Chile y se abocó a una novela emocionalmente relacionada con El Cartero, de Neruda y La Boda del Poeta.`,
+                imagen: "holis/Skarmeta.jpg",
+                palabras: 424,
+                preguntas: [
+                    {
+                        pregunta: "Skármeta, en sus obras gusta recurrir a:",
+                        opciones: [
+                            "La subcultura popular",
+                            "Condensar todo un universo literario muy contemporáneo", 
+                            "Proyectar sueños",
+                            "Recuperar a su tierra natal",
+                            "Escribir para obtener el premio Planeta"
+                        ],
+                        respuesta: 0
+                    },
+                    {
+                        pregunta: "De qué nacionalidad es Skármeta:",
+                        opciones: [
+                            "Español",
+                            "Chileno", 
+                            "Colombiano",
+                            "Nueva York", 
+                            "Venezolano"
+                        ],
+                        respuesta: 1
+                    },
+                    {
+                        pregunta: "Los protagonistas de 'El Baile de la Victoria' preparaban:",
+                        opciones: [
+                            "Un complot para cometer un atraco, un golpe a la sociedad",
+                            "Un gran golpe a las torres gemelas",
+                            "Un complot contra un equipo de fútbol", 
+                            "Un gran golpe contra Nueva York",
+                            "Un gran golpe para recuperar a Chile del dominio de Pinochet"
+                        ],
+                        respuesta: 0
+                    },
+                    {
+                        pregunta: "Una de las obras de Skármeta lleva por título:",
+                        opciones: [
+                            "La chica y el poeta",
+                            "La boda del poeta", 
+                            "El cartero de Neruda",
+                            "La chica y el piano", 
+                            "Ardiente misterio"
+                        ],
+                        respuesta: 1
+                    },
+                    {
+                        pregunta: "La escritura de 'El Baile de la Victoria' le otorgó al autor la oportunidad de:",
+                        opciones: [
+                            "Escribir una novela actual",
+                            "Relatar la historia de un joven impulsivo", 
+                            "Planear los atentados del 11 de septiembre",
+                            "Narrar la historia del régimen de Pinochet",
+                            "La oportunidad de recuperar a su Chile natal"
+                        ],
+                        respuesta: 4
+                    }
+                ]
+            },
+
+            // TEXTO 4: PARA ADULTOS (18+ años) - 424 palabras
+            adolescentes: {
+                texto: `
+                <div class="titulo-lectura">AVANCES EN<br>LA CARDIOLOGIA</div>
+                <img src="holis/corazon-01.jpg" alt="Imagen del corazón" class="imagen-lectura">
+                El corazón puede palpitar con más intensidad cuando pasa algo emocionante. Por ejemplo, cuando nos internamos en el mundo de la medicina para descubrir esos avances con los que sorprende la cardiología.\n\nEl tratamiento tradicional para tratar algunas enfermedades del corazón se hacía siempre con cirugía pero hoy, gracias a los avances, existen otras posibilidades.\n\nEn el caso de un proceso alternativo que se realiza para solucionar una patología tan frecuente como es la comunicación Interauricular (CIA), es decir, la presencia de un efecto dentro del corazón que consiste en que la parte izquierda se comunica con la derecha por un orificio.\n\nEn forma rutinaria estos pacientes son Ilevados a cirugía y se les abre el corazón para cerrar el orificio. Es una cirugía de buen pronóstico, not muy grande con indices bajos de mortalidad y morbilidad, pero que tiene su riesgo como cualquier cirugía.\n\nDesde hace seis años, aproximadamente, se viene utilizando unos dispositivos en donde no es necesario operar al paciente; sencillamente por medio de un catéter (sonda que se introduce en un vaso sanguíneo, para explorar o para servir de vehiculo a otros Instrumentos), esta "sombrilla" es conducida al corazón, monitoreada externamente desde una pantalla y abierta en el sitio exacto, para sellar completamente el orificio.\n\nGeneralmente el procedimiento dura una hora, la pequeña incisión se hace en la parte superior de la pierna (en el muslo), donde se localiza la arteria y el dispositivo se lleva hasta el corazón a través de este canal. Por supuesto, no todos los orificios son candidatos para colocar el aparato en mención.\n\nDeben reunir determinadas caracteristicas en cuanto al tamaño, orientación y límites; del 100 por ciento de los casos de CIA, le sirve al setenta por ciento de los pacientes.\n\nOtro avance que se está trabajando en el mundo y que es una realidad en nuestro país es el de los llamados endoprotesis, dispositivos para corregir aneurismas de la arteria aorta descendente, que se ve afectada por la hipertensión, la obesidad y con mucha frecuencia por el tabaquismo; una vez enferma la aorta pone en riesgo la vida del paciente.\n\nEl tratamiento quirúrgico de los aneurismas tiene un alto riesgo de morbilidad y mortalidad, se requiere de un equipo con mucha experiencia en su manejo.\n\nHoy en las enfermedades coronarias se utilizan nuevas técnicas en las que no se hace necesario para el corazón del paciente el conectarlo a una maquina artificial, la mayoría de los procedimientos se realizan con el corazón latiendo, es decir, sin necesidad de conectarlo en forma total a la circulación artificial, sin circulación extracorporea.`,
+                imagen: "holis/corazon-01.jpg",
+                palabras: 424,
+                preguntas: [
+                    {
+                        pregunta: "La CIA; se caracteriza por ser:",
+                        opciones: [
+                            "Una cirugía en la que se abre el corazón",
+                            "Una cirugía de alta mortalidad y morbilidad", 
+                            "Una deficiencia cardíaca",
+                            "Un dispositivo para no 'parar el corazón'",
+                            "Una comunicación a través de un orificio en el corazón"
+                        ],
+                        respuesta: 4
+                    },
+                    {
+                        pregunta: "Dentro de las nuevas técnicas para enfermedades coronarias se utiliza:",
+                        opciones: [
+                            "Realizar procedimientos para 'parar' el corazón",
+                            "Tratamientos quirúrgicos en donde se abre el corazón", 
+                            "Tratamientos con incisiones en el muslo hasta el corazón",
+                            "Procedimientos sin circulación extracorpórea", 
+                            "Procedimientos donde se le hace un orificio al corazón"
+                        ],
+                        respuesta: 3
+                    },
+                    {
+                        pregunta: "La 'sombrilla' es:",
+                        opciones: [
+                            "Una sonda que va por un vaso sanguíneo hasta el corazón",
+                            "Un conducto intraauricular",
+                            "Instrumento monitoreado que sella un orificio en el corazón", 
+                            "Es un catéter",
+                            "Incisión que se hace en la parte superior de la pierna"
+                        ],
+                        respuesta: 2
+                    },
+                    {
+                        pregunta: "Estos dispositivos le sirven a un determinado porcentaje de pacientes:",
+                        opciones: [
+                            "60%",
+                            "70%", 
+                            "40%",
+                            "100%",
+                            "50%"
+                        ],
+                        respuesta: 1
+                    },
+                    {
+                        pregunta: "Los dispositivos que corrigen los aneurismas son llamados:",
+                        opciones: [
+                            "Endoprótesis", 
+                            "Alternativos",
+                            "Sombrillas",
+                            "Extracorpóreos", 
+                            "Interauriculares"
+                        ],
+                        respuesta: 0
+                    }
+                ]
+            },
+
+            // Pruebas de frutas por rango de edad
+            pruebasFrutas: {
+                ninos: [
+                    "Mi mascota favorita es un perro juguetón que se llama Manzana y le encanta correr en el parque.",
+                    "En el cumpleaños de my amigo comimos pastel de chocolate y también gelatina de Pera que estaba deliciosa.",
+                    "El color favorito de my hermana es el morado como las Uvas que compramos en el mercado.",
+                    "En la clase de ciencia aprendimos que la Naranja tiene vitamina C que nos ayuda a estar sanos.",
+                    "Mi postre preferido es el helado de Fresa con chispas de chocolate y crema batida."
+                ],
+                preadolescentes: [
+                    "Durante el campamento escolar, compartimos snacks saludables y mi favorito fue la Manzana verde que trajo el profesor.",
+                    "La receta de cocina que aprendimos incluía trozos de Pera madura mezclados con yogurt natural y miel.",
+                    "En la feria de ciencias, nuestro proyecto demostró cómo las Uvas pueden generar electricidad en un experimento simple.",
+                    "El jugo natural de Naranja recién exprimido fue la bebida más popular durante el torneo deportivo del colegio.",
+                    "Para el día del amor y la amistad, preparamos postres especiales con forma de corazón usando Fresa como ingrediente principal."
+                ],
+                adolescentes: [
+                    "El proyecto de emprendimiento escolar se centró en crear una marca de smoothies naturales usando Manzana como producto estrella para promover alimentación saludable.",
+                    "En la clase de economía doméstica, analizamos el precio de mercado de la Pera importada versus la nacional y su impacto en el presupuesto familiar.",
+                    "La investigación sobre agricultura sostenible destacó el cultivo de Uvas ecológicas como ejemplo de prácticas ambientales responsables.",
+                    "El estudio de caso en marketing examinó cómo la marca de jugo de Naranja logró posicionarse como líder mediante campañas digitales innovadoras.",
+                    "El análisis nutricional comparativo reveló que la Fresa contiene mayores antioxidantes que otras frutas comunes en nuestra región."
+                ],
+                adultos: [
+                    "La estrategia corporativa de responsabilidad social incluyó la donación de cajas de Manzana a comunidades vulnerables como parte del programa de alimentación saludable.",
+                    "El informe de análisis de mercado identificó un crecimiento del 15% en el consumo de Pera enlatada durante el último trimestre fiscal.",
+                    "La reunión de directorio aprobó la inversión en tecnología para optimizar el proceso de selección y empaque de Uvas de exportación.",
+                    "El estudio de satisfacción del cliente reveló que el nuevo jugo de Naranja fortificado superó las expectativas en pruebas de sabor y aceptación.",
+                    "La propuesta de expansión de producto incluyó la línea de mermeladas artesanales de Fresa como oportunidad para ingresar al mercado gourmet."
+                ]
+            }
+        };
+
+        // ===== VARIABLES GLOBALES =====
+        let datosUsuario = {};
+        let pruebaActual = {};
+        let tiempoInicioLectura = 0;
+        let tiempoFinLectura = 0;
+        let respuestasFrutas = [];
+        let respuestasCuestionario = [];
+        let indicePruebaFruta = 0;
+        let frutasCorrectas = ['Manzana', 'Pera', 'Uva', 'Naranja', 'Fresa'];
+        let ordenRetencion = [];
+        let progresoActual = 0;
+        const totalEtapas = 7; // Datos, Frutas, Resultados Frutas, Lectura, Cuestionario, Retención, Resultados
+
+        // ===== SISTEMA DE BARRA DE PROGRESO MEJORADA =====
+        function inicializarBarraProgreso() {
+            const barraContainer = document.getElementById('barra-progreso-container');
+            barraContainer.style.display = 'block';
+            
+            // Inicializar todos los pasos como no completados
+            for (let i = 1; i <= 7; i++) {
+                document.getElementById(`step${i}`).classList.remove('completed', 'active');
+            }
+            
+            // Establecer primer paso como activo
+            document.getElementById('step1').classList.add('active');
+            
+            actualizarProgreso(0);
+        }
+
+        function actualizarProgreso(etapaCompletada) {
+            progresoActual = (etapaCompletada / totalEtapas) * 100;
+            document.getElementById('progress-fill').style.width = `${progresoActual}%`;
+            
+            // Actualizar estados de los pasos
+            const steps = document.querySelectorAll('.step');
+            steps.forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                
+                if (index < etapaCompletada) {
+                    step.classList.add('completed');
+                } else if (index === etapaCompletada) {
+                    step.classList.add('active');
+                }
+            });
+        }
+
+        // ===== FUNCIONES DE AUDIO =====
+        function reproducirAudio(pantalla) {
+            console.log(`Reproduciendo audio para pantalla: ${pantalla}`);
+        }
+
+        function reproducirAudioPantalla(pantallaId) {
+            switch(pantallaId) {
+                case 'pantalla-datos':
+                    reproducirAudio('bienvenida');
+                    break;
+                case 'pantalla-frutas':
+                    reproducirAudio('prueba-atencion');
+                    break;
+                case 'pantalla-resultados-frutas':
+                    reproducirAudio('resultados-atencion');
+                    break;
+                case 'pantalla-lectura':
+                    reproducirAudio('prueba-velocidad');
+                    break;
+                case 'pantalla-cuestionario':
+                    reproducirAudio('cuestionario-comprension');
+                    break;
+                case 'pantalla-retencion-frutas':
+                    reproducirAudio('prueba-retencion');
+                    break;
+                case 'pantalla-resultados':
+                    reproducirAudio('resultados-finales');
+                    break;
+            }
+        }
+
+        // ===== LOGIN FALSO =====
+        function iniciarSesion() {
+            const usuario = document.getElementById('usuario').value;
+            const password = document.getElementById('password').value;
+            
+            if (!usuario || !password) {
+                alert('Por favor ingrese usuario y contraseña');
+                return;
+            }
+            
+            const buscandoContainer = document.getElementById('buscando-container');
+            buscandoContainer.style.display = 'block';
+            
+            setTimeout(() => {
+                document.getElementById('info-usuario').textContent = `Bienvenido, ${usuario}`;
+                buscandoContainer.style.display = 'none';
+                mostrarPantalla('pantalla-datos');
+                inicializarBarraProgreso();
+                setTimeout(() => {
+                    reproducirAudio('bienvenida');
+                }, 500);
+            }, 1500);
+        }
+
+        // ===== FUNCIONES DE NAVEGACIÓN =====
+        function mostrarPantalla(idPantalla) {
+            document.querySelectorAll('.pantalla').forEach(pantalla => {
+                pantalla.classList.remove('activa');
+            });
+            document.getElementById(idPantalla).classList.add('activa');
+            reproducirAudioPantalla(idPantalla);
+        }
+
+        function volverAPantalla(pantalla) {
+            mostrarPantalla(pantalla);
+            const pantallas = [
+                'pantalla-datos', 
+                'pantalla-frutas', 
+                'pantalla-resultados-frutas', 
+                'pantalla-lectura', 
+                'pantalla-cuestionario', 
+                'pantalla-retencion-frutas', 
+                'pantalla-resultados'
+            ];
+            const indice = pantallas.indexOf(pantalla);
+            if (indice !== -1) {
+                actualizarProgreso(indice);
+            }
+        }
+
+        // ===== PANTALLA 1: DATOS PERSONALES =====
+        // Ya no se obliga a poner datos de tutor, solo se muestra opcional
+        // La función de edad ya no fuerza el ingreso de tutor
+
+        function iniciarDiagnostico() {
+            const nombre = document.getElementById('nombre').value;
+            const edad = parseInt(document.getElementById('edad').value);
+            const ocupacion = document.getElementById('ocupacion').value;
+            
+            if (!nombre || !edad || !ocupacion) {
+                alert('Por favor complete todos los campos obligatorios');
+                return;
+            }
+
+            // Datos de tutor son opcionales, se guardan si existen
+            const tutor = document.getElementById('tutor').value || '';
+            const ocupacionTutor = document.getElementById('ocupacion-tutor').value || '';
+
+            datosUsuario = {
+                nombre,
+                edad,
+                ocupacion,
+                carrera: document.getElementById('carrera').value || '',
+                profesion: document.getElementById('profesion').value || '',
+                tutor: tutor,
+                ocupacionTutor: ocupacionTutor
+            };
+
+            // Determinar rango etario
+            if (edad >= 7 && edad <= 10) datosUsuario.rango = 'ninos';
+            else if (edad >= 11 && edad <= 13) datosUsuario.rango = 'preadolescentes';
+            else if (edad >= 14 && edad <= 17) datosUsuario.rango = 'adolescentes';
+            else datosUsuario.rango = 'adultos';
+
+            // Cargar prueba correspondiente
+            pruebaActual = datosPruebas[datosUsuario.rango];
+            
+            document.getElementById('texto-lectura').innerHTML = 
+                pruebaActual.texto.replace(/\n/g, '<br>');
+            
+            actualizarProgreso(1);
+            iniciarPruebaFrutas();
+        }
+
+        // ===== PANTALLA 2: PRUEBA FRUTAS MEJORADA =====
+        function iniciarPruebaFrutas() {
+            mostrarPantalla('pantalla-frutas');
+            indicePruebaFruta = 0;
+            respuestasFrutas = [];
+            
+            document.getElementById('btn-listo-frutas').style.display = 'block';
+            document.getElementById('btn-continuar-frutas').style.display = 'none';
+            document.getElementById('opciones-frutas').style.display = 'none';
+            document.getElementById('parrafo-frutas').innerHTML = 
+                'Presione "Listo" cuando esté preparado para ver el primer texto';
+            document.getElementById('contador-frutas').textContent = 
+                'Preparándose para la prueba 1 de 5';
+        }
+
+        function mostrarSiguienteFruta() {
+            const parrafos = datosPruebas.pruebasFrutas[datosUsuario.rango];
+            
+            if (indicePruebaFruta >= parrafos.length) {
+                document.getElementById('btn-continuar-frutas').disabled = false;
+                return;
+            }
+
+            document.getElementById('contador-frutas').textContent = 
+                `Prueba ${indicePruebaFruta + 1} de ${parrafos.length}`;
+            
+            document.getElementById('parrafo-frutas').innerHTML = 
+                parrafos[indicePruebaFruta]
+                    .replace(/\n/g, '<br>')
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            document.getElementById('btn-listo-frutas').style.display = 'none';
+            document.getElementById('opciones-frutas').style.display = 'none';
+
+            setTimeout(() => {
+                document.getElementById('parrafo-frutas').innerHTML = 
+                    '¿Qué fruta aparecía en el texto?';
+                
+                const opcionesContainer = document.getElementById('opciones-frutas');
+                opcionesContainer.innerHTML = '';
+                opcionesContainer.style.display = 'grid';
+
+                const opciones = ['Manzana', 'Pera', 'Uva', 'Naranja', 'Fresa'];
+                opciones.forEach((fruta) => {
+                    const opcion = document.createElement('div');
+                    opcion.className = 'opcion-fruta';
+                    opcion.textContent = fruta;
+                    opcion.onclick = () => seleccionarFruta(fruta);
+                    opcionesContainer.appendChild(opcion);
+                });
+
+            }, 1200);
+        }
+
+        function seleccionarFruta(fruta) {
+            respuestasFrutas.push(fruta);
+            indicePruebaFruta++;
+            
+            if (indicePruebaFruta < datosPruebas.pruebasFrutas[datosUsuario.rango].length) {
+                document.getElementById('parrafo-frutas').innerHTML = 
+                    `Presione "Listo" cuando esté preparado para la prueba ${indicePruebaFruta + 1}`;
+                document.getElementById('btn-listo-frutas').style.display = 'block';
+                document.getElementById('opciones-frutas').style.display = 'none';
+            } else {
+                document.getElementById('parrafo-frutas').innerHTML = 
+                    '¡Prueba de atención completada! Presione "Ver Resultados" para continuar.';
+                document.getElementById('btn-listo-frutas').style.display = 'none';
+                document.getElementById('opciones-frutas').style.display = 'none';
+                document.getElementById('btn-continuar-frutas').style.display = 'block';
+                document.getElementById('btn-continuar-frutas').disabled = false;
+            }
+        }
+
+        // ===== PANTALLA 3: RESULTADOS FRUTAS =====
+        function irAResultadosFrutas() {
+            actualizarProgreso(2);
+            mostrarPantalla('pantalla-resultados-frutas');
+            mostrarResultadosFrutas();
+        }
+
+        function mostrarResultadosFrutas() {
+            const frutasGrid = document.getElementById('frutas-grid');
+            frutasGrid.innerHTML = '';
+
+            frutasCorrectas.forEach((fruta, index) => {
+                const respuestaUsuario = respuestasFrutas[index] || 'No respondida';
+                const esCorrecta = respuestaUsuario === fruta;
+                
+                const frutaDiv = document.createElement('div');
+                frutaDiv.className = `fruta-resultado ${esCorrecta ? 'correcta' : 'incorrecta'}`;
+                
+                frutaDiv.innerHTML = `
+                    <div class="fruta-posicion">Posición ${index + 1}</div>
+                    <div class="fruta-nombre">${fruta}</div>
+                    <div class="fruta-respuesta">Tu respuesta: ${respuestaUsuario}</div>
+                `;
+                
+                frutasGrid.appendChild(frutaDiv);
+            });
+        }
+
+        function irALectura() {
+            actualizarProgreso(3);
+            mostrarPantalla('pantalla-lectura');
+        }
+
+        // ===== PANTALLA 4: LECTURA CRONOMETRADA =====
+        function iniciarLectura() {
+            tiempoInicioLectura = Date.now();
+            document.getElementById('btn-inicio').disabled = true;
+            document.getElementById('btn-fin').disabled = false;
+            document.getElementById('btn-continuar').disabled = true;
+            actualizarCronometro();
+        }
+
+        function finalizarLectura() {
+            tiempoFinLectura = Date.now();
+            document.getElementById('btn-fin').disabled = true;
+            document.getElementById('btn-continuar').disabled = false;
+            clearInterval(window.cronometroInterval);
+        }
+
+        function reiniciarLectura() {
+            tiempoInicioLectura = 0;
+            tiempoFinLectura = 0;
+            document.getElementById('cronometro').textContent = '00:00';
+            document.getElementById('btn-inicio').disabled = false;
+            document.getElementById('btn-fin').disabled = true;
+            document.getElementById('btn-continuar').disabled = true;
+            clearInterval(window.cronometroInterval);
+        }
+
+        function actualizarCronometro() {
+            window.cronometroInterval = setInterval(() => {
+                if (tiempoInicioLectura > 0) {
+                    const tiempoTranscurrido = Date.now() - tiempoInicioLectura;
+                    const segundos = Math.floor(tiempoTranscurrido / 1000);
+                    const minutos = Math.floor(segundos / 60);
+                    const segundosRestantes = segundos % 60;
+                    document.getElementById('cronometro').textContent = 
+                        `${minutos.toString().padStart(2, '0')}:${segundosRestantes.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        function irACuestionario() {
+            actualizarProgreso(4);
+            mostrarPantalla('pantalla-cuestionario');
+            cargarCuestionario();
+        }
+
+        // ===== PANTALLA 5: CUESTIONARIO =====
+        function cargarCuestionario() {
+            const container = document.getElementById('cuestionario-container');
+            container.innerHTML = '';
+
+            pruebaActual.preguntas.forEach((pregunta, index) => {
+                const divPregunta = document.createElement('div');
+                divPregunta.className = 'pregunta';
+                
+                const textoPregunta = document.createElement('div');
+                textoPregunta.className = 'pregunta-texto';
+                textoPregunta.textContent = `${index + 1}. ${pregunta.pregunta}`;
+                divPregunta.appendChild(textoPregunta);
+
+                const opcionesContainer = document.createElement('div');
+                opcionesContainer.className = 'opciones-pregunta';
+
+                pregunta.opciones.forEach((opcion, opcionIndex) => {
+                    const divOpcion = document.createElement('div');
+                    divOpcion.className = 'opcion-pregunta';
+                    divOpcion.textContent = `${String.fromCharCode(65 + opcionIndex)}) ${opcion}`;
+                    divOpcion.onclick = () => seleccionarRespuesta(index, opcionIndex);
+                    opcionesContainer.appendChild(divOpcion);
+                });
+
+                divPregunta.appendChild(opcionesContainer);
+                container.appendChild(divPregunta);
+            });
+
+            respuestasCuestionario = new Array(pruebaActual.preguntas.length).fill(null);
+        }
+
+        function seleccionarRespuesta(preguntaIndex, opcionIndex) {
+            const preguntaElement = document.querySelectorAll('.pregunta')[preguntaIndex];
+            preguntaElement.querySelectorAll('.opcion-pregunta').forEach(opcion => {
+                opcion.classList.remove('seleccionada');
+            });
+            preguntaElement.querySelectorAll('.opcion-pregunta')[opcionIndex].classList.add('seleccionada');
+            respuestasCuestionario[preguntaIndex] = opcionIndex;
+        }
+
+        function irARetencionFrutas() {
+            actualizarProgreso(5);
+            mostrarPantalla('pantalla-retencion-frutas');
+            prepararRetencionFrutas();
+        }
+
+        // ===== PANTALLA 6: RETENCIÓN DE FRUTAS CON POSIBILIDAD DE DESHACER =====
+        function prepararRetencionFrutas() {
+            const retencionGrid = document.getElementById('retencion-grid');
+            retencionGrid.innerHTML = '';
+            
+            const frutas = ['Manzana', 'Pera', 'Uva', 'Naranja', 'Fresa'];
+            const frutasMezcladas = [...frutas].sort(() => Math.random() - 0.5);
+            
+            frutasMezcladas.forEach((fruta) => {
+                const frutaDiv = document.createElement('div');
+                frutaDiv.className = 'fruta-retencion disponible';
+                frutaDiv.textContent = fruta;
+                frutaDiv.dataset.fruta = fruta;
+                frutaDiv.onclick = () => seleccionarFrutaRetencion(frutaDiv);
+                retencionGrid.appendChild(frutaDiv);
+            });
+            
+            // Limpiar el orden actual
+            ordenRetencion = [];
+            const posiciones = document.querySelectorAll('.posicion-fruta');
+            posiciones.forEach(pos => {
+                pos.classList.remove('ocupada');
+                pos.dataset.fruta = '';
+                pos.textContent = pos.dataset.posicion;
+            });
+        }
+
+        function seleccionarFrutaRetencion(elementoFruta) {
+            const fruta = elementoFruta.dataset.fruta;
+            
+            // Verificar si la fruta ya está usada
+            if (elementoFruta.classList.contains('usada')) return;
+            
+            // Encontrar la primera posición vacía
+            const posiciones = document.querySelectorAll('.posicion-fruta');
+            let posicionVacia = null;
+            
+            for (let i = 0; i < posiciones.length; i++) {
+                if (!posiciones[i].classList.contains('ocupada')) {
+                    posicionVacia = posiciones[i];
+                    break;
+                }
+            }
+            
+            if (posicionVacia) {
+                // Asignar la fruta a la posición
+                posicionVacia.classList.add('ocupada');
+                posicionVacia.dataset.fruta = fruta;
+                posicionVacia.textContent = fruta;
+                
+                const posicion = parseInt(posicionVacia.dataset.posicion);
+                ordenRetencion[posicion - 1] = fruta;
+                
+                // Marcar como usada
+                elementoFruta.classList.remove('disponible');
+                elementoFruta.classList.add('usada');
+            }
+        }
+
+        function quitarFrutaDePosicion(posicionIndex) {
+            const posiciones = document.querySelectorAll('.posicion-fruta');
+            const posicion = posiciones[posicionIndex];
+            
+            if (!posicion.classList.contains('ocupada')) return;
+            
+            const fruta = posicion.dataset.fruta;
+            
+            // Buscar la fruta en el grid y reactivarla
+            const frutasGrid = document.querySelectorAll('.fruta-retencion');
+            frutasGrid.forEach(el => {
+                if (el.dataset.fruta === fruta && el.classList.contains('usada')) {
+                    el.classList.remove('usada');
+                    el.classList.add('disponible');
+                }
+            });
+            
+            // Limpiar la posición
+            posicion.classList.remove('ocupada');
+            posicion.dataset.fruta = '';
+            posicion.textContent = posicion.dataset.posicion;
+            
+            // Actualizar el orden
+            ordenRetencion[posicionIndex] = null;
+        }
+
+        // ===== CÁLCULO DE RESULTADOS =====
+        function calcularResultados() {
+            mostrarPantalla('pantalla-procesando');
+            actualizarProgreso(6);
+
+            setTimeout(() => {
+                const tiempoSegundos = (tiempoFinLectura - tiempoInicioLectura) / 1000;
+                const factor = pruebaActual.palabras * 60;
+                const velocidad = Math.round(factor / tiempoSegundos);
+
+                let comprension = 0;
+                respuestasCuestionario.forEach((respuesta, index) => {
+                    if (respuesta === pruebaActual.preguntas[index].respuesta) {
+                        comprension += 20;
+                    }
+                });
+
+                let atencion = 0;
+                respuestasFrutas.forEach((fruta, index) => {
+                    if (fruta === frutasCorrectas[index]) {
+                        atencion++;
+                    }
+                });
+
+                let retencion = 0;
+                ordenRetencion.forEach((fruta, index) => {
+                    if (fruta === frutasCorrectas[index]) {
+                        retencion++;
+                    }
+                });
+
+                document.getElementById('resultado-velocidad-nuevo').textContent = velocidad;
+                document.getElementById('resultado-comprension-nuevo').textContent = `${comprension}%`;
+                document.getElementById('resultado-atencion-nuevo').textContent = `${atencion}/5`;
+                document.getElementById('resultado-retencion-nuevo').textContent = `${retencion}/5`;
+
+                actualizarMarcadorNuevo('velocidad-nuevo', velocidad);
+                actualizarMarcadorNuevo('comprension-nuevo', comprension);
+                actualizarMarcadorNuevo('atencion-nuevo', atencion * 20);
+                actualizarMarcadorNuevo('retencion-nuevo', retencion * 20);
+
+                actualizarDescripcionNuevo('velocidad', velocidad);
+                actualizarDescripcionNuevo('comprension', comprension);
+                actualizarDescripcionNuevo('atencion', atencion);
+                actualizarDescripcionNuevo('retencion', retencion);
+
+                actualizarEscalaLikert('velocidad', velocidad);
+                actualizarEscalaLikert('comprension', comprension);
+
+                generarAnalisisPersonalizado(velocidad, comprension, atencion, retencion);
+                generarComparativaInternacional(velocidad, comprension);
+
+                mostrarPantalla('pantalla-resultados');
+            }, 2000);
+        }
+
+        // ===== FUNCIONES PARA NUEVO FORMATO DE RESULTADOS =====
+        function actualizarMarcadorNuevo(tipo, valor) {
+            const marcador = document.getElementById(`marcador-${tipo}`);
+            let posicion = 0;
+            
+            if (tipo.includes('velocidad')) {
+                posicion = Math.min(valor / 600 * 100, 100);
+            } else if (tipo.includes('comprension')) {
+                posicion = valor;
+            } else if (tipo.includes('atencion') || tipo.includes('retencion')) {
+                posicion = valor;
+            }
+            
+            marcador.style.left = `${posicion}%`;
+        }
+
+        function actualizarDescripcionNuevo(tipo, valor) {
+            const descripcion = document.getElementById(`descripcion-${tipo}`);
+            let texto = '';
+            
+            if (tipo === 'velocidad') {
+                if (valor >= 500) texto = 'Excelencia - Nivel superior';
+                else if (valor >= 400) texto = 'Avanzado - Por encima del promedio';
+                else if (valor >= 300) texto = 'Estándar - En el nivel esperado';
+                else if (valor >= 200) texto = 'Promedio - Ligeramente por debajo';
+                else texto = 'Latinoamérica - Necesita mejorar';
+            } else if (tipo === 'comprension') {
+                if (valor >= 90) texto = 'Excelencia - Comprensión excelente';
+                else if (valor >= 80) texto = 'Avanzado - Buena comprensión';
+                else if (valor >= 70) texto = 'Estándar - Comprensión adecuada';
+                else if (valor >= 50) texto = 'Promedio - Comprensión básica';
+                else texto = 'Latinoamérica - Necesita mejorar';
+            } else if (tipo === 'atencion' || tipo === 'retencion') {
+                if (valor >= 4) texto = 'Excelente - Alto nivel';
+                else if (valor >= 3) texto = 'Bueno - Nivel adecuado';
+                else if (valor >= 2) texto = 'Regular - Necesita práctica';
+                else texto = 'Bajo - Requiere atención';
+            }
+            
+            descripcion.textContent = texto;
+        }
+
+        // ===== ESCALAS LIKERT =====
+        function actualizarEscalaLikert(tipo, valor) {
+            const marcador = document.getElementById(`marcador-${tipo}`);
+            let posicion = 0;
+            
+            if (tipo === 'velocidad') {
+                if (valor <= 200) posicion = 10;
+                else if (valor <= 299) posicion = 30;
+                else if (valor <= 399) posicion = 50;
+                else if (valor <= 499) posicion = 70;
+                else posicion = 90;
+            } else if (tipo === 'comprension') {
+                if (valor <= 50) posicion = 10;
+                else if (valor <= 69) posicion = 30;
+                else if (valor <= 79) posicion = 50;
+                else if (valor <= 89) posicion = 70;
+                else posicion = 90;
+            }
+            
+            marcador.style.left = `${posicion}%`;
+        }
+
+        // ===== COMPARATIVA INTERNACIONAL =====
+        function generarComparativaInternacional(velocidad, comprension) {
+            const comparativaContainer = document.getElementById('comparativa-grid');
+            
+            const datosEuropa = {
+                velocidad: datosUsuario.edad <= 13 ? 300 : datosUsuario.edad <= 18 ? 400 : 500,
+                comprension: 80,
+                lecturasNecesarias: 2,
+                descripcion: "Europa - Estudio PIRLS 2016"
+            };
+            
+            const datosLatam = {
+                velocidad: 200,
+                comprension: 50,
+                lecturasNecesarias: 5,
+                descripcion: "Latinoamérica - CERLALC UNESCO"
+            };
+            
+            const datosUsuarioObj = {
+                velocidad: velocidad,
+                comprension: comprension,
+                lecturasNecesarias: Math.ceil(100 / comprension),
+                descripcion: "Tu Resultado"
+            };
+
+            const comparativaHTML = `
+                <div class="comparativa-item europa">
+                    <div class="comparativa-titulo">🌍 ESTÁNDAR</div>
+                    <div class="comparativa-datos">
+                        <p><strong>Velocidad:</strong> ${datosEuropa.velocidad} ppm</p>
+                        <p><strong>Comprensión:</strong> ${datosEuropa.comprension}%</p>
+                        <p><strong>Lecturas necesarias:</strong> ${datosEuropa.lecturasNecesarias}</p>
+                        <div class="barra-comparativa">
+                            <div class="barra-comparativa-interna barra-europa" style="width: ${(datosEuropa.velocidad/600)*100}%"></div>
+                        </div>
+                        <p style="font-size: 12px; color: #666;">${datosEuropa.descripcion}</p>
+                    </div>
+                </div>
+                
+                <div class="comparativa-item latam">
+                    <div class="comparativa-titulo">LATINOAMÉRICA</div>
+                    <div class="comparativa-datos">
+                        <p><strong>Velocidad:</strong> ${datosLatam.velocidad} ppm</p>
+                        <p><strong>Comprensión:</strong> ${datosLatam.comprension}%</p>
+                        <p><strong>Lecturas necesarias:</strong> ${datosLatam.lecturasNecesarias}</p>
+                        <div class="barra-comparativa">
+                            <div class="barra-comparativa-interna barra-latam" style="width: ${(datosLatam.velocidad/600)*100}%"></div>
+                        </div>
+                        <p style="font-size: 12px; color: #666;">${datosLatam.descripcion}</p>
+                    </div>
+                </div>
+                
+                <div class="comparativa-item usuario">
+                    <div class="comparativa-titulo">👤 RESULTADO</div>
+                    <div class="comparativa-datos">
+                        <p><strong>Velocidad:</strong> ${datosUsuarioObj.velocidad} ppm</p>
+                        <p><strong>Comprensión:</strong> ${datosUsuarioObj.comprension}%</p>
+                        <p><strong>Lecturas necesarias:</strong> ${datosUsuarioObj.lecturasNecesarias}</p>
+                        <div class="barra-comparativa">
+                            <div class="barra-comparativa-interna barra-usuario" style="width: ${(datosUsuarioObj.velocidad/600)*100}%"></div>
+                        </div>
+                        <p style="font-size: 12px; color: #666;">${datosUsuarioObj.descripcion}</p>
+                    </div>
+                </div>
+            `;
+            
+            comparativaContainer.innerHTML = comparativaHTML;
+        }
+
+        function generarAnalisisPersonalizado(velocidad, comprension, atencion, retencion) {
+            const analisisContainer = document.getElementById('analisis-personalizado');
+            let analisis = '';
+
+            if (datosUsuario.ocupacion.includes('estudiante')) {
+                analisis = `
+                    <div class="diagnostico-container">
+                        <h3>📊 Diagnóstico de Habilidades Académicas</h3>
+                        
+                        <div class="metricas-principales">
+                            <div class="metrica-item">
+                                <span class="metrica-label">Velocidad de procesamiento:</span>
+                                <span class="metrica-valor">${velocidad} palabras/minuto</span>
+                            </div>
+                            <div class="metrica-item">
+                                <span class="metrica-label">Comprensión lectora:</span>
+                                <span class="metrica-valor">${comprension}%</span>
+                            </div>
+                            <div class="metrica-item">
+                                <span class="metrica-label">Atención sostenida:</span>
+                                <span class="metrica-valor">${atencion}/5</span>
+                            </div>
+                            <div class="metrica-item">
+                                <span class="metrica-label">Retención:</span>
+                                <span class="metrica-valor">${retencion}/5</span>
+                            </div>
+                        </div>
+
+                        <div class="analisis-seccion">
+                            <h4>🔍 Análisis Técnico</h4>
+                            <p>Tu perfil actual de procesamiento de información presenta características específicas que influyen en tu rendimiento académico.</p>
+                            
+                            <ul>
+                                <li>La <span class="highlight">velocidad de lectura actual</span>, amplia bastante las horas de estudio</li>
+                                <li>La <span class="highlight">comprensión afecta directamente</span> la retención de la informacion aprendida. Deberas leer los Textos más de 2 veces, perjudicando tu eficiencia</li>
+                                <li>La <span class="highlight">atención sostenida</span> impacta en la consistencia del aprendizaje</li>
+                                <li>La <span class="highlight">retención</span> determina cuánta información puedes recordar después de un tiempo</li>
+                            </ul>
+                        </div>
+
+                        <div class="implicaciones-seccion">
+                            <h4>🎯 Implicaciones Académicas</h4>
+                            <p>Estas métricas representan tu capacidad actual para manejar cargas de estudio. El desarrollo de estas habilidades puede optimizar tu eficiencia académica.</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                analisis = `
+                    <div class="diagnostico-container">
+                        <h3>📊 Evaluación de Competencias Profesionales</h3>
+                        
+                        <div class="metricas-principales">
+                            <div class="metrica-item">
+                                <span class="metrica-label">Velocidad de análisis:</span>
+                                <span class="metrica-valor">${velocidad} palabras/minuto</span>
+                            </div>
+                            <div class="metrica-item">
+                                <span class="metrica-label">Comprensión ejecutiva:</span>
+                                <span class="metrica-valor">${comprension}%</span>
+                            </div>
+                            <div class="metrica-item">
+                                <span class="metrica-label">Concentración laboral:</span>
+                                <span class="metrica-valor">${atencion}/5</span>
+                            </div>
+                            <div class="metrica-item">
+                                <span class="metrica-label">Retención:</span>
+                                <span class="metrica-valor">${retencion}/5</span>
+                            </div>
+                        </div>
+
+                        <div class="analisis-seccion">
+                            <h4>🔍 Análisis Funcional</h4>
+                            <p>Tu capacidad actual de procesamiento de información influye en tu desempeño profesional.</p>
+                            
+                            <ul>
+                                <li>La velocidad afecta el tiempo de revisión de documentos</li>
+                                <li>La comprensión impacta en la calidad de las decisiones y eficiencia laboral</li>
+                                <li>La concentración determina la eficiencia en tareas complejas</li>
+                                <li>La retención afecta la capacidad de recordar información importante</li>
+                            </ul>
+                        </div>
+
+                        <div class="implicaciones-seccion">
+                            <h4>🎯 Impacto Profesional</h4>
+                            <p>Estos parámetros establecen patrones de productividad en el manejo de información laboral.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            analisisContainer.innerHTML = analisis;
+        }
+
+        function reiniciarDiagnostico() {
+            datosUsuario = {};
+            pruebaActual = {};
+            tiempoInicioLectura = 0;
+            tiempoFinLectura = 0;
+            respuestasFrutas = [];
+            respuestasCuestionario = [];
+            indicePruebaFruta = 0;
+            ordenRetencion = [];
+            progresoActual = 0;
+
+            document.getElementById('nombre').value = '';
+            document.getElementById('edad').value = '';
+            document.getElementById('ocupacion').value = '';
+            document.getElementById('carrera').value = '';
+            document.getElementById('profesion').value = '';
+            document.getElementById('tutor').value = '';
+            document.getElementById('ocupacion-tutor').value = '';
+            document.getElementById('campo-carrera').style.display = 'none';
+            document.getElementById('campo-profesion').style.display = 'none';
+            document.getElementById('campo-tutor').style.display = 'none';
+            document.getElementById('campo-ocupacion-tutor').style.display = 'none';
+
+            document.getElementById('barra-progreso-container').style.display = 'none';
+            document.getElementById('progress-fill').style.width = '0%';
+
+            mostrarPantalla('pantalla-login');
+        }
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            reiniciarDiagnostico();
+        });
+    </script>
+</body>
+</html>
